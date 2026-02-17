@@ -8,7 +8,10 @@ let player = {
     maxHp: 30,
     food: 5,
     progress: 0,
+    level: 0,
+    maxLevel: 10,
     day: 1,
+    hour: 6,
     techniques:["Slash"]
 };
 
@@ -30,18 +33,45 @@ const techniques = {
 
 function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
 
+function formatTime(hour){
+    return `${hour.toString().padStart(2,"0")}:00`;
+}
+
+function isDaytime(){
+    return player.hour >= 6 && player.hour < 20;
+}
+
+function advanceTime(){
+    player.hour += 4;
+    if(player.hour >= 24){
+        player.hour -= 24;
+        return true;
+    }
+    return false;
+}
+
 function updateStats(){
+    const levelPercent = Math.round((player.level / player.maxLevel) * 100);
     return `
     <div id="stats">
-    Dag ${player.day} | HP ${player.hp}/${player.maxHp}
-    | Mad ${player.food} | Eventyr ${player.progress}/10
+        <div class="stats-text">
+            Day ${player.day} | HP ${player.hp}/${player.maxHp}
+            | Food ${player.food} | Distance ${player.progress}/10
+        </div>
+        <div class="level-row">
+            <div class="level-label">Level ${player.level}/${player.maxLevel}</div>
+            <div class="level-bar" aria-label="Level progress">
+                <div class="level-bar__fill" style="width:${levelPercent}%"></div>
+            </div>
+        </div>
     </div>`;
 }
 
 /* 🔹 NY: central baggrundsstyring */
 function setScene(bg){
-    scene.classList.remove("forest","camp");
+    scene.classList.remove("forest","camp","daylight");
     scene.classList.add(bg);
+    if(bg === "forest" && isDaytime()) scene.classList.add("daylight");
 }
 
 /* ---------- OVERWORLD ---------- */
@@ -50,22 +80,31 @@ function overworld(){
     state="overworld";
     setScene("forest");
 
+    const gatherButton = isDaytime()
+        ? `<button onclick="gatherFood()">Gather food</button>`
+        : "";
+
     scene.innerHTML=`
     <div>
+        <div class="clock">${formatTime(player.hour)}</div>
         The forrest envelops you....<br><br>
         How will you spend your remaining hours of sunlight?
+        <div class="overworld-actions">
+            <button onclick="hunt()">Hunt</button>
+            ${gatherButton}
+            <button onclick="train()">Train</button>
+            <button onclick="journey()">Journey</button>
+            <button onclick="rest()">Rest</button>
+        </div>
     </div>`;
 
-    ui.innerHTML=updateStats()+`
-        <button onclick="hunt()">Hunt</button>
-        <button onclick="explore()">March on</button>
-        <button onclick="rest()">Rest</button>
-    `;
+    ui.innerHTML=updateStats();
 }
 
 function nextDay(){
     player.day++;
     player.food--;
+    player.hour = 6;
 
     if(player.food<0){
         player.hp--;
@@ -86,15 +125,36 @@ function hunt(){
     if(Math.random()<0.5){
         player.food+=2;
         scene.innerHTML="🍖 You find wild game and gather food.";
-        ui.innerHTML=updateStats()+`<button onclick="nextDay()">Next day</button>`;
+        const dayEnded = advanceTime();
+        ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
     } else startCombat();
 }
 
-function explore(){
+function gatherFood(){
+    setScene("forest");
+    player.food+=1;
+    scene.innerHTML="🧺 You gather roots and berries for later.";
+    const dayEnded = advanceTime();
+    ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+}
+
+function train(){
+    setScene("forest");
+
+    const gain = rand(1,3);
+    player.level = Math.min(player.maxLevel, player.level + gain);
+    scene.innerHTML=`You train your body and blade (+${gain} level).`;
+
+    const dayEnded = advanceTime();
+    ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+}
+
+function journey(){
     setScene("forest");
 
     if(Math.random()<0.6){
-        player.progress++;
+        const progressGain = isDaytime() ? 3 : 1;
+        player.progress+=progressGain;
 
         if(player.techniques.length<5 && Math.random()<0.5){
             const newTech=["Slash","Stab","Charge","Deflect","Parry"]
@@ -104,10 +164,11 @@ function explore(){
                 scene.innerHTML=`You learn the technique: ${newTech}!`;
             }
         } else {
-            scene.innerHTML="You make your way deeper into the forest.";
+            scene.innerHTML=`You make your way deeper into the forest (+${progressGain} progress).`;
         }
 
-        ui.innerHTML=updateStats()+`<button onclick="nextDay()">Next day</button>`;
+        const dayEnded = advanceTime();
+        ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
     } else startCombat();
 }
 
@@ -127,7 +188,8 @@ function rest(){
     scene.classList.add("healFlash");
     setTimeout(()=>scene.classList.remove("healFlash"),600);
 
-    ui.innerHTML=updateStats()+`<button onclick="nextDay()">Next day</button>`;
+    const dayEnded = advanceTime();
+    ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
 }
 
 /* ---------- COMBAT ---------- */
@@ -196,7 +258,8 @@ function useTech(i){
     if(enemy.hp<=0){
         player.food++;
         scene.innerHTML=`You succeed in slaying ${enemy.name}. You find supplies.`;
-        ui.innerHTML=updateStats()+`<button onclick="nextDay()">Next day</button>`;
+        const dayEnded = advanceTime();
+        ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
         return;
     }
 

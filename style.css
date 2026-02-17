@@ -46,6 +46,10 @@ body{
     z-index:0;
 }
 
+#scene.daylight::before{
+    background:rgba(25,45,25,0.35);
+}
+
 #scene > *{
     position:relative;
     z-index:1;
@@ -55,7 +59,8 @@ body{
 
 #ui{
     background:#08120c;
-    padding:15px;
+    padding:24px 20px;
+    min-height:100px;
     border-top:2px solid #1f3d2c;
 }
 
@@ -74,6 +79,53 @@ button:hover{background:#2d5a40;}
     font-size:14px;
     margin-bottom:8px;
     color:#b6d0b8;
+}
+
+.stats-text{
+    font-size:16px;
+}
+
+.level-row{
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.level-label{
+    font-size:14px;
+    color:#cfe2d1;
+}
+
+.level-bar{
+    flex:1 1 180px;
+    height:10px;
+    background:#0b160f;
+    border:1px solid #2d5a40;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.level-bar__fill{
+    height:100%;
+    background:linear-gradient(90deg, #2f6f3a, #6abf6d);
+    transition:width 0.25s ease;
+}
+
+.overworld-actions{
+    margin-top:18px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.clock{
+    font-size:18px;
+    letter-spacing:1px;
+    margin-bottom:10px;
+    color:#d6e8d8;
 }
 
 .enemy{
