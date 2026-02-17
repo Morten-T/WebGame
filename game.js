@@ -10,6 +10,7 @@ let player = {
     progress: 0,
     level: 0,
     maxLevel: 10,
+    exp: 0,
     day: 1,
     hour: 6,
     techniques:["Slash"]
@@ -18,17 +19,17 @@ let player = {
 let enemy = null;
 
 const enemies = [
-    {name:"Ulv", hp:12, dmg:3},
-    {name:"Bandit", hp:16, dmg:4},
-    {name:"Bjørn", hp:24, dmg:6}
+    {name:"Wolf", hp:12, dmg:3, xp:1},
+    {name:"Bandit", hp:16, dmg:4, xp:2},
+    {name:"Bear", hp:24, dmg:6, xp:4}
 ];
 
 const techniques = {
-    Slash:{ dmg:[3,5], text:"Du hugger hurtigt.", icon:"assets/icons/slash.png" },
-    Stab:{ dmg:[4,7], text:"Du stikker dybt.", icon:"assets/icons/stab.png" },
-    Charge:{ dmg:[6,10], text:"Du stormer frem!", icon:"assets/icons/charge.png" },
-    Deflect:{ block:3, text:"Du afleder slaget.", icon:"assets/icons/deflect.png" },
-    Parry:{ counter:5, text:"Perfekt parering!", icon:"assets/icons/parry.png" }
+    Slash:{ dmg:[3,5], text:"You quickly slash your foe", icon:"assets/icons/slash.png" },
+    Stab:{ dmg:[4,7], text:"You lunge forward in a stab", icon:"assets/icons/stab.png" },
+    Charge:{ dmg:[6,10], text:"You charge your enemy head on", icon:"assets/icons/charge.png" },
+    Deflect:{ block:3, text:"You deflect the incoming attack", icon:"assets/icons/deflect.png" },
+    Parry:{ counter:5, text:"You parry effortlessly", icon:"assets/icons/parry.png" }
 };
 
 function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
@@ -257,7 +258,8 @@ function useTech(i){
 
     if(enemy.hp<=0){
         player.food++;
-        scene.innerHTML=`You succeed in slaying ${enemy.name}. You find supplies.`;
+        player.level = Math.min(player.maxLevel, player.level + enemy.xp);
+        scene.innerHTML=`You succeed in slaying the ${enemy.name}. You find supplies and gain ${enemy.xp} XP.`;
         const dayEnded = advanceTime();
         ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
         return;
