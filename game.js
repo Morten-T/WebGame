@@ -78,7 +78,7 @@ function updateStats(){
     </div>`;
 }
 
-/* 🔹 NY: central baggrundsstyring */
+/* central baggrundsstyring med scenes */
 function setScene(bg){
     scene.classList.remove("forest","camp","daylight");
     scene.classList.add(bg);
@@ -136,7 +136,7 @@ function hunt(){
 
     if(Math.random()<0.5){
         player.food+=2;
-        scene.innerHTML="🍖 You find wild game and gather food.";
+        scene.innerHTML="You find wild game and gather food.";
         const dayEnded = advanceTime();
         ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
     } else startCombat();
@@ -214,11 +214,11 @@ function rest(){
 
     scene.innerHTML=`
         <div>
-            🔥 You rest by the campfire.<br>
+            You rest by the campfire.<br>
             You regain ${heal} HP and restore stamina.
         </div>`;
 
-    /* 💚 heal flash */
+    /* heal flash */
     scene.classList.add("healFlash");
     setTimeout(()=>scene.classList.remove("healFlash"),600);
 
@@ -248,7 +248,7 @@ function renderCombat(text=""){
             <div class="enemy-bar__fill" style="width:${hpPercent}%"></div>
             <div class="enemy-bar__text">${enemy.name} ${enemy.hp}/${enemy.maxHp}</div>
         </div>
-        <div class="enemy">🌲 ${enemy.name}</div>
+        <div class="enemy">${enemy.name}</div>
         <div>${text}</div>
     </div>`;
 
