@@ -20,6 +20,7 @@ let player = {
 };
 
 let enemy = null;
+let waitingForOpponent = false;
 
 const enemies = [
     {name:"Wolf", hp:12, dmg:3, xp:1},
@@ -257,24 +258,28 @@ function renderCombat(text=""){
         <div>${text}</div>
     </div>`;
 
-    let skillsHtml = `<div class="skills">`;
+    let skillsHtml = "";
+    if(!waitingForOpponent){
+        skillsHtml = `<div class="skills">`;
 
-    player.techniques.forEach((name,i)=>{
-        const tech = techniques[name];
-        skillsHtml += `
+        player.techniques.forEach((name,i)=>{
+            const tech = techniques[name];
+            skillsHtml += `
         <div class="skill">
             <img src="${tech.icon}">
             <div>${name}</div>
             <div class="key">${i+1}</div>
         </div>`;
-    });
+        });
 
-    skillsHtml += `</div>`;
+        skillsHtml += `</div>`;
+    }
     ui.innerHTML = updateStats() + skillsHtml;
 }
 
 function useTech(i){
     if(state!=="combat") return;
+    if(waitingForOpponent) return;
 
     const name=player.techniques[i];
     if(!name) return;
@@ -313,6 +318,9 @@ function useTech(i){
     // Show player's attack
     renderCombat(msg);
 
+    // Set flag to prevent new attacks
+    waitingForOpponent = true;
+
     // After 1.5 seconds, show enemy's counterattack
     setTimeout(() => {
         let enemyDmg=enemy.dmg;
@@ -329,6 +337,9 @@ function useTech(i){
         setTimeout(()=>scene.classList.remove("damageFlash"),600);
 
         renderCombat(msg);
+
+        // Allow new attacks again
+        waitingForOpponent = false;
     }, 800);
 }
 
