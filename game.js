@@ -9,6 +9,7 @@ let player = {
     stamina: 20,
     maxStamina: 20,
     food: 5,
+    firewood: 2,
     progress: 0,
     level: 0,
     maxLevel: 10,
@@ -60,7 +61,7 @@ function updateStats(){
     <div id="stats">
         <div class="stats-text">
             Day ${player.day} | HP ${player.hp}/${player.maxHp}
-            | Food ${player.food} | Distance ${player.progress}/10
+            | Food ${player.food} | Firewood ${player.firewood} | Distance ${player.progress}/10
         </div>
         <div class="stat-row">
             <div class="stat-label">Stamina ${player.stamina}/${player.maxStamina}</div>
@@ -91,7 +92,7 @@ function overworld(){
     setScene("forest");
 
     const gatherButton = isDaytime()
-        ? `<button onclick="gatherFood()">Gather food</button>`
+        ? `<button onclick="gatherFood()">Forage</button>`
         : "";
 
     scene.innerHTML=`
@@ -143,8 +144,20 @@ function hunt(){
 
 function gatherFood(){
     setScene("forest");
-    player.food+=1;
-    scene.innerHTML="🧺 You gather roots and berries for later.";
+    const firewoodGain = rand(1,3);
+    const foodGain = rand(0,2);
+    player.firewood+=firewoodGain;
+    player.food+=foodGain;
+    
+    let gatherText = "You gather some";
+    if(foodGain > 0) gatherText += " berries";
+    if(firewoodGain > 0) gatherText += `${foodGain > 0 ? " and" : ""} firewood`;
+    let gains = [];
+    if(firewoodGain > 0) gains.push(`+${firewoodGain} firewood`);
+    if(foodGain > 0) gains.push(`+${foodGain} food`);
+    
+    gatherText += gains.length > 0 ? ` (${gains.join(", ")}).` : " but found nothing.";
+    scene.innerHTML = gatherText;
     const dayEnded = advanceTime();
     ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
 }
@@ -186,8 +199,15 @@ function journey(){
 }
 
 function rest(){
+    if(player.firewood <= 0){
+        scene.innerHTML="I should gather some firewood before sitting down";
+        ui.innerHTML=updateStats()+`<button onclick="overworld()">Back</button>`;
+        return;
+    }
+    
     setScene("camp");
 
+    player.firewood--;
     const heal = 5;
     player.hp = Math.min(player.maxHp, player.hp + heal);
     player.stamina = player.maxStamina;
