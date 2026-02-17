@@ -142,9 +142,9 @@ function hunt(){
 
     if(Math.random()<0.5){
         player.food+=2;
-        scene.innerHTML="You find wild game and gather food.";
         const dayEnded = advanceTime();
-        ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+        scene.innerHTML=`<div class="event-text">You find wild game and gather food.</div><div class="button-container"><button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${ dayEnded ? "Next day" : "Continue"}</button></div>`;
+        ui.innerHTML=updateStats();
     } else startCombat();
 }
 
@@ -163,9 +163,9 @@ function gatherFood(){
     if(foodGain > 0) gains.push(`+${foodGain} food`);
     
     gatherText += gains.length > 0 ? ` (${gains.join(", ")}).` : " but found nothing.";
-    scene.innerHTML = gatherText;
     const dayEnded = advanceTime();
-    ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+    scene.innerHTML = `<div class="event-text">${gatherText}</div><div class="button-container"><button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${ dayEnded ? "Next day" : "Continue"}</button></div>`;
+    ui.innerHTML=updateStats();
 }
 
 function train(){
@@ -185,10 +185,9 @@ function train(){
         }
     }
     
-    scene.innerHTML=message;
-
     const dayEnded = advanceTime();
-    ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+    scene.innerHTML=`<div class="event-text">${message}</div><div class="button-container"><button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${ dayEnded ? "Next day" : "Continue"}</button></div>`;
+    ui.innerHTML=updateStats();
 }
 
 function journey(){
@@ -197,17 +196,16 @@ function journey(){
     if(Math.random()<0.6){
         const progressGain = isDaytime() ? 3 : 1;
         player.progress+=progressGain;
-        scene.innerHTML=`You make your way deeper into the forest (+${progressGain} progress).`;
-
         const dayEnded = advanceTime();
-        ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+        scene.innerHTML=`<div class="event-text">You make your way deeper into the forest (+${progressGain} progress).</div><div class="button-container"><button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${ dayEnded ? "Next day" : "Continue"}</button></div>`;
+        ui.innerHTML=updateStats();
     } else startCombat();
 }
 
 function rest(){
     if(player.firewood <= 0){
-        scene.innerHTML="I should gather some firewood before sitting down";
-        ui.innerHTML=updateStats()+`<button onclick="overworld()">Back</button>`;
+        scene.innerHTML="<div class='event-text'>I should gather some firewood before sitting down</div><div class='button-container'><button onclick='overworld()'>Back</button></div>";
+        ui.innerHTML=updateStats();
         return;
     }
     
@@ -218,18 +216,19 @@ function rest(){
     player.hp = Math.min(player.maxHp, player.hp + heal);
     player.stamina = player.maxStamina;
 
+    const dayEnded = advanceTime();
     scene.innerHTML=`
-        <div>
+        <div class="event-text">
             You rest by the campfire.<br>
             You regain ${heal} HP and restore stamina.
-        </div>`;
+        </div>
+        <div class="button-container"><button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${ dayEnded ? "Next day" : "Continue"}</button></div>`;
 
     /* heal flash */
     scene.classList.add("healFlash");
     setTimeout(()=>scene.classList.remove("healFlash"),600);
 
-    const dayEnded = advanceTime();
-    ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+    ui.innerHTML=updateStats();
 }
 
 /* ---------- COMBAT ---------- */
@@ -305,9 +304,9 @@ function useTech(i){
     if(enemy.hp<=0){
         player.food++;
         player.level = Math.min(player.maxLevel, player.level + enemy.xp);
-        scene.innerHTML=`You succeed in slaying the ${enemy.name}. You find supplies and gain ${enemy.xp} XP.`;
         const dayEnded = advanceTime();
-        ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
+        scene.innerHTML=`<div class="event-text">You succeed in slaying the ${enemy.name}. You find supplies and gain ${enemy.xp} XP.</div><div class="button-container"><button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${ dayEnded ? "Next day" : "Continue"}</button></div>`;
+        ui.innerHTML=updateStats();
         return;
     }
 
@@ -319,6 +318,8 @@ function useTech(i){
     msg+=` The enemy hits you for ${enemyDmg} damage.`;
 
     if(player.hp<=0){ gameOver("You fall to the ground for the last time..."); return; }
+
+    renderCombat(msg);
 
     renderCombat(msg);
 }
