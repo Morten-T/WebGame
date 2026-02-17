@@ -6,8 +6,8 @@ let state = "overworld";
 let player = {
     hp: 30,
     maxHp: 30,
-    stamina: 20,
-    maxStamina: 20,
+    stamina: 10,
+    maxStamina: 10,
     food: 5,
     firewood: 2,
     progress: 0,
@@ -57,11 +57,17 @@ function advanceTime(){
 function updateStats(){
     const levelPercent = Math.round((player.level / player.maxLevel) * 100);
     const staminaPercent = Math.round((player.stamina / player.maxStamina) * 100);
+    const hpPercent = Math.round((player.hp / player.maxHp) * 100);
     return `
     <div id="stats">
         <div class="stats-text">
-            Day ${player.day} | HP ${player.hp}/${player.maxHp}
-            | Food ${player.food} | Firewood ${player.firewood} | Distance ${player.progress}/10
+            Day ${player.day} | Food ${player.food} | Firewood ${player.firewood} | Distance ${player.progress}/10
+        </div>
+        <div class="health-row">
+            <div class="health-label">Health ${player.hp}/${player.maxHp}</div>
+            <div class="health-bar" aria-label="Health">
+                <div class="health-bar__fill" style="width:${hpPercent}%"></div>
+            </div>
         </div>
         <div class="stat-row">
             <div class="stat-label">Stamina ${player.stamina}/${player.maxStamina}</div>
