@@ -324,6 +324,10 @@ function useTech(i){
 
         if(player.hp<=0){ gameOver("You fall to the ground for the last time..."); return; }
 
+        /* damage flash */
+        scene.classList.add("damageFlash");
+        setTimeout(()=>scene.classList.remove("damageFlash"),600);
+
         renderCombat(msg);
     }, 800);
 }
