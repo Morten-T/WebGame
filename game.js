@@ -6,6 +6,8 @@ let state = "overworld";
 let player = {
     hp: 30,
     maxHp: 30,
+    stamina: 20,
+    maxStamina: 20,
     food: 5,
     progress: 0,
     level: 0,
@@ -25,11 +27,11 @@ const enemies = [
 ];
 
 const techniques = {
-    Slash:{ dmg:[3,5], text:"You quickly slash your foe", icon:"assets/icons/slash.png" },
-    Stab:{ dmg:[4,7], text:"You lunge forward in a stab", icon:"assets/icons/stab.png" },
-    Charge:{ dmg:[6,10], text:"You charge your enemy head on", icon:"assets/icons/charge.png" },
-    Deflect:{ block:3, text:"You deflect the incoming attack", icon:"assets/icons/deflect.png" },
-    Parry:{ counter:5, text:"You parry effortlessly", icon:"assets/icons/parry.png" }
+    Slash:{ dmg:[3,5], text:"You quickly slash your foe", icon:"assets/icons/slash.png", stamina:0 },
+    Stab:{ dmg:[4,7], text:"You lunge forward in a stab", icon:"assets/icons/stab.png", stamina:3 },
+    Charge:{ dmg:[6,10], text:"You charge your enemy head on", icon:"assets/icons/charge.png", stamina:5 },
+    Deflect:{ block:3, text:"You deflect the incoming attack", icon:"assets/icons/deflect.png", stamina:4 },
+    Parry:{ counter:5, text:"You parry effortlessly", icon:"assets/icons/parry.png", stamina:3 }
 };
 
 function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
@@ -53,11 +55,18 @@ function advanceTime(){
 
 function updateStats(){
     const levelPercent = Math.round((player.level / player.maxLevel) * 100);
+    const staminaPercent = Math.round((player.stamina / player.maxStamina) * 100);
     return `
     <div id="stats">
         <div class="stats-text">
             Day ${player.day} | HP ${player.hp}/${player.maxHp}
             | Food ${player.food} | Distance ${player.progress}/10
+        </div>
+        <div class="stat-row">
+            <div class="stat-label">Stamina ${player.stamina}/${player.maxStamina}</div>
+            <div class="stamina-bar" aria-label="Stamina">
+                <div class="stamina-bar__fill" style="width:${staminaPercent}%"></div>
+            </div>
         </div>
         <div class="level-row">
             <div class="level-label">Level ${player.level}/${player.maxLevel}</div>
@@ -106,6 +115,7 @@ function nextDay(){
     player.day++;
     player.food--;
     player.hour = 6;
+    player.stamina = player.maxStamina;
 
     if(player.food<0){
         player.hp--;
@@ -144,7 +154,19 @@ function train(){
 
     const gain = rand(1,3);
     player.level = Math.min(player.maxLevel, player.level + gain);
-    scene.innerHTML=`You train your body and blade (+${gain} level).`;
+    
+    let message = `You train your body and blade (+${gain} level).`;
+    
+    if(player.techniques.length<5 && Math.random()<0.5){
+        const newTech=["Slash","Stab","Charge","Deflect","Parry"]
+            .find(t=>!player.techniques.includes(t));
+        if(newTech){
+            player.techniques.push(newTech);
+            message += ` You also learn: ${newTech}!`;
+        }
+    }
+    
+    scene.innerHTML=message;
 
     const dayEnded = advanceTime();
     ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
@@ -156,17 +178,7 @@ function journey(){
     if(Math.random()<0.6){
         const progressGain = isDaytime() ? 3 : 1;
         player.progress+=progressGain;
-
-        if(player.techniques.length<5 && Math.random()<0.5){
-            const newTech=["Slash","Stab","Charge","Deflect","Parry"]
-                .find(t=>!player.techniques.includes(t));
-            if(newTech){
-                player.techniques.push(newTech);
-                scene.innerHTML=`You learn the technique: ${newTech}!`;
-            }
-        } else {
-            scene.innerHTML=`You make your way deeper into the forest (+${progressGain} progress).`;
-        }
+        scene.innerHTML=`You make your way deeper into the forest (+${progressGain} progress).`;
 
         const dayEnded = advanceTime();
         ui.innerHTML=updateStats()+`<button onclick="${dayEnded ? "nextDay()" : "overworld()"}">${dayEnded ? "Next day" : "Continue"}</button>`;
@@ -178,11 +190,12 @@ function rest(){
 
     const heal = 5;
     player.hp = Math.min(player.maxHp, player.hp + heal);
+    player.stamina = player.maxStamina;
 
     scene.innerHTML=`
         <div>
             🔥 You rest by the campfire.<br>
-            You regain ${heal} HP.
+            You regain ${heal} HP and restore stamina.
         </div>`;
 
     /* 💚 heal flash */
@@ -242,6 +255,13 @@ function useTech(i){
     if(!name) return;
 
     const t=techniques[name];
+    
+    if(player.stamina < t.stamina){
+        renderCombat("Not enough stamina!");
+        return;
+    }
+    
+    player.stamina -= t.stamina;
     let msg=t.text+" ";
 
     if(t.dmg){

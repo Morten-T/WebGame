@@ -113,6 +113,34 @@ button:hover{background:#2d5a40;}
     transition:width 0.25s ease;
 }
 
+.stat-row{
+    margin-top:8px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.stat-label{
+    font-size:14px;
+    color:#cfe2d1;
+}
+
+.stamina-bar{
+    flex:1 1 180px;
+    height:10px;
+    background:#0b160f;
+    border:1px solid #3d4a3a;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.stamina-bar__fill{
+    height:100%;
+    background:linear-gradient(90deg, #6b7a5f, #c9d9b5);
+    transition:width 0.25s ease;
+}
+
 .overworld-actions{
     margin-top:18px;
     display:flex;
