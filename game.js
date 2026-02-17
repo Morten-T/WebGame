@@ -310,18 +310,22 @@ function useTech(i){
         return;
     }
 
-    let enemyDmg=enemy.dmg;
-    if(t.block) enemyDmg=Math.max(0,enemyDmg-t.block);
-    if(name==="Parry" && Math.random()<0.5) enemyDmg=0;
-
-    player.hp-=enemyDmg;
-    msg+=` The enemy hits you for ${enemyDmg} damage.`;
-
-    if(player.hp<=0){ gameOver("You fall to the ground for the last time..."); return; }
-
+    // Show player's attack
     renderCombat(msg);
 
-    renderCombat(msg);
+    // After 1.5 seconds, show enemy's counterattack
+    setTimeout(() => {
+        let enemyDmg=enemy.dmg;
+        if(t.block) enemyDmg=Math.max(0,enemyDmg-t.block);
+        if(name==="Parry" && Math.random()<0.5) enemyDmg=0;
+
+        player.hp-=enemyDmg;
+        msg+=` The enemy hits you for ${enemyDmg} damage.`;
+
+        if(player.hp<=0){ gameOver("You fall to the ground for the last time..."); return; }
+
+        renderCombat(msg);
+    }, 800);
 }
 
 /* ---------- SYSTEM ---------- */
